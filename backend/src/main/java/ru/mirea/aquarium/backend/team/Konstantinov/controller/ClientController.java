@@ -1,51 +1,49 @@
 package ru.mirea.aquarium.backend.team.Konstantinov.controller;
 
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
+import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import ru.mirea.aquarium.backend.team.Konstantinov.dto.ClientRequest;
-import ru.mirea.aquarium.backend.team.Konstantinov.dto.ClientResponse;
+import java.util.List;
+import ru.mirea.aquarium.backend.team.Konstantinov.domain.ClientStatus;
+import ru.mirea.aquarium.backend.team.Konstantinov.dto.ClientCreateRequestDTO;
+import ru.mirea.aquarium.backend.team.Konstantinov.dto.ClientResponseDTO;
+import ru.mirea.aquarium.backend.team.Konstantinov.dto.ClientUpdateRequestDTO;
 import ru.mirea.aquarium.backend.team.Konstantinov.service.ClientService;
 
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/clients")
+@AllArgsConstructor
 public class ClientController {
     private final ClientService service;
 
-    public ClientController(ClientService service) {
-        this.service = service;
-    }
-
     @GetMapping
-    public Page<ClientResponse> list(
+    public List<ClientResponseDTO> getAllClients(
             @RequestParam(required = false) String q,
-            @RequestParam(required = false) Boolean active,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return service.list(q, active, page, size).map(ClientResponse::from);
+            @RequestParam(required = false) ClientStatus status) {
+        return service.getAllClients(q, status).stream().map(ClientResponseDTO::from).toList();
     }
 
     @GetMapping("/{id}")
-    public ClientResponse get(@PathVariable UUID id) {
-        return ClientResponse.from(service.get(id));
+    public ClientResponseDTO getClientById(@PathVariable UUID id) {
+        return ClientResponseDTO.from(service.getClientById(id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ClientResponse create(@Valid @RequestBody ClientRequest request) {
-        return ClientResponse.from(service.create(request));
+    public ClientResponseDTO create(@Valid @RequestBody ClientCreateRequestDTO request) {
+        return ClientResponseDTO.from(service.createClient(request));
     }
 
-    @PutMapping("/{id}")
-    public ClientResponse update(@PathVariable UUID id, @Valid @RequestBody ClientRequest request) {
-        return ClientResponse.from(service.update(id, request));
+    @PutMapping
+    public ClientResponseDTO update(@Valid @RequestBody ClientUpdateRequestDTO request) {
+        return ClientResponseDTO.from(service.updateClient(request));
     }
 
-    @PatchMapping("/{id}/active")
-    public ClientResponse active(@PathVariable UUID id, @RequestParam boolean value) {
-        return ClientResponse.from(service.active(id, value));
+    @PatchMapping("/{id}/status")
+    public ClientResponseDTO active(@PathVariable UUID id, @RequestParam ClientStatus status) {
+        return ClientResponseDTO.from(service.changeStatus(id, status));
     }
 }
