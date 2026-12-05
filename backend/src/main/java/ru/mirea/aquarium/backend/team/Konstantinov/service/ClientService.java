@@ -22,14 +22,22 @@ public class ClientService {
     private final ClientRepository repo;
 
     @Transactional(readOnly = true)
-    public List<Client> getAllClients(String q, ClientStatus status) {
+    public List<Client> getAllClients(String fullName, String phone, String gmail, ClientStatus status) {
         Specification<Client> spec = (root, query, cb) -> cb.conjunction();
-        if (q != null && !q.isBlank()) {
-            String pattern = "%" + q.trim().toLowerCase(Locale.ROOT) + "%";
+        if (fullName != null && !fullName.isBlank()) {
+            String pattern = "%" + fullName.trim().toLowerCase(Locale.ROOT) + "%";
             spec = spec.and((root, query, cb) -> cb.or(
-                    cb.like(cb.lower(root.get("fullName")), pattern),
-                    cb.like(cb.lower(root.get("phone")), pattern),
-                    cb.like(cb.lower(root.get("email")), pattern)));
+                    cb.like(cb.lower(root.get("fullName")), pattern)));
+        }
+        if (phone != null && !phone.isBlank()) {
+            String pattern = "%" + phone.trim().toLowerCase(Locale.ROOT) + "%";
+            spec = spec.and((root, query, cb) -> cb.or(
+                    cb.like(cb.lower(root.get("phone")), pattern)));
+        }
+        if (gmail != null && !gmail.isBlank()) {
+            String pattern = "%" + gmail.trim().toLowerCase(Locale.ROOT) + "%";
+            spec = spec.and((root, query, cb) -> cb.or(
+                    cb.like(cb.lower(root.get("gmail")), pattern)));
         }
 
         if (status != null) {

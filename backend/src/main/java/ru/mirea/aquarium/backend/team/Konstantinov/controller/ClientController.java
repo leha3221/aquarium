@@ -21,9 +21,11 @@ public class ClientController {
 
     @GetMapping
     public List<ClientResponseDTO> getAllClients(
-            @RequestParam(required = false) String q,
+            @RequestParam(required = false, name="name") String fullName,
+            @RequestParam(required = false, name="phone") String phone,
+            @RequestParam(required = false, name="gmail") String gmail,
             @RequestParam(required = false) ClientStatus status) {
-        return service.getAllClients(q, status).stream().map(ClientResponseDTO::from).toList();
+        return service.getAllClients(fullName, phone, gmail, status).stream().map(ClientResponseDTO::from).toList();
     }
 
     @GetMapping("/{id}")
