@@ -10,6 +10,7 @@ import ru.mirea.aquarium.backend.team.Konstantinov.dto.ClientCreateRequestDTO;
 import ru.mirea.aquarium.backend.team.Konstantinov.dto.ClientResponseDTO;
 import ru.mirea.aquarium.backend.team.Konstantinov.dto.ClientUpdateRequestDTO;
 import ru.mirea.aquarium.backend.team.Konstantinov.service.ClientService;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.UUID;
 
@@ -20,6 +21,7 @@ public class ClientController {
     private final ClientService service;
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public List<ClientResponseDTO> getAllClients(
             @RequestParam(required = false, name="name") String fullName,
             @RequestParam(required = false, name="phone") String phone,
@@ -29,22 +31,26 @@ public class ClientController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ClientResponseDTO getClientById(@PathVariable UUID id) {
         return ClientResponseDTO.from(service.getClientById(id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('EDITOR', 'ADMIN')")
     public ClientResponseDTO create(@Valid @RequestBody ClientCreateRequestDTO request) {
         return ClientResponseDTO.from(service.createClient(request));
     }
 
     @PutMapping
+    @PreAuthorize("hasAnyRole('EDITOR', 'ADMIN')")
     public ClientResponseDTO update(@Valid @RequestBody ClientUpdateRequestDTO request) {
         return ClientResponseDTO.from(service.updateClient(request));
     }
 
     @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('EDITOR', 'ADMIN')")
     public ClientResponseDTO active(@PathVariable UUID id, @RequestParam ClientStatus status) {
         return ClientResponseDTO.from(service.changeStatus(id, status));
     }
