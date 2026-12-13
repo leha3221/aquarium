@@ -11,9 +11,11 @@ import ru.mirea.aquarium.backend.team.Konstantinov.dto.ClientResponseDTO;
 import ru.mirea.aquarium.backend.team.Konstantinov.dto.ClientUpdateRequestDTO;
 import ru.mirea.aquarium.backend.team.Konstantinov.service.ClientService;
 import org.springframework.security.access.prepost.PreAuthorize;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 import java.util.UUID;
 
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/clients")
 @AllArgsConstructor

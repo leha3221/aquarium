@@ -19,7 +19,7 @@ public class OpenApiConfig {
                 .version("1.0.0")
                 .description("REST API системы учета и обслуживания аквариумов. " +
                         "Модуль рыб требует principal и роли общей авторизации команды; " +
-                        "JWT-фильтр подключается отдельно.")
+                        "JWT-аутентификация реализована через Spring Security OAuth2 Resource Server.")
                 .contact(new Contact().name("Команда Aquarium")));
     }
 }
